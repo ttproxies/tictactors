@@ -34,13 +34,19 @@ fn main() {
 
     let mut player_turn = if player_mark == 'X' { true } else { false };
     loop {
-        let turn_mark = if player_turn { player_mark } else { computer_mark };
-        
+        let turn_mark = if player_turn {
+            player_mark
+        } else {
+            computer_mark
+        };
+
         if player_turn {
             // Have the user mark a cell and make sure that place has not already been marked
             let mark_coords: Coords = loop {
                 let input_coords = take_coordinate_input();
-                if board[input_coords.y][input_coords.x] == '-' { break input_coords } else {
+                if board[input_coords.y][input_coords.x] == '-' {
+                    break input_coords;
+                } else {
                     println!("That cell is already marked! Please pick a different one.");
                 }
             };
@@ -49,13 +55,17 @@ fn main() {
             board[mark_coords.y][mark_coords.x] = player_mark;
             clear_terminal();
             print_board(board);
-            
+
             player_turn = false;
         } else {
             player_turn = true;
         }
 
-        check_board_win(turn_mark);
+        let win = check_board_win(turn_mark, &board);
+        if win {
+            println!("{turn_mark} has three in a row! They have won the round.");
+            return;
+        }
     }
 }
 
@@ -98,7 +108,71 @@ fn take_coordinate_input() -> Coords {
         };
 
         if coord_x < BOARD_WIDTH && coord_y < BOARD_HEIGHT {
-            return Coords { x: coord_x, y: coord_y }
-        } else { continue; }
+            return Coords {
+                x: coord_x,
+                y: coord_y,
+            };
+        } else {
+            continue;
+        }
     }
+}
+
+fn check_board_win(mark: char, board: &[[char; BOARD_WIDTH]; BOARD_HEIGHT]) -> bool {
+    // Check verticals
+    for x in 0..BOARD_WIDTH {
+        let mut full_column = true;
+        for y in 0..BOARD_HEIGHT {
+            if board[y][x] != mark {
+                full_column = false;
+                break;
+            }
+        }
+
+        if full_column {
+            return true;
+        }
+    }
+
+    // Check horizontals
+    for y in 0..BOARD_HEIGHT {
+        let mut full_row = true;
+        for x in 0..BOARD_WIDTH {
+            if board[y][x] != mark {
+                full_row = false;
+                break;
+            }
+        }
+
+        if full_row {
+            return true;
+        }
+    }
+
+    // Check diagonals
+    let mut full_left_diag = true;
+    for d in 0..BOARD_WIDTH {
+        if board[d][d] != mark {
+            full_left_diag = false;
+            break;
+        }
+    }
+
+    if full_left_diag {
+        return true;
+    }
+
+    let mut full_right_diag = true;
+    for d in 0..BOARD_WIDTH {
+        if board[d][BOARD_WIDTH - 1 - d] != mark {
+            full_right_diag = false;
+            break;
+        }
+    }
+
+    if full_right_diag {
+        return true;
+    }
+
+    false
 }
