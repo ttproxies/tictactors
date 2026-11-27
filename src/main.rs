@@ -1,4 +1,4 @@
-use std::io;
+use std::io::{self, Write};
 
 const BOARD_WIDTH: usize = 3;
 const BOARD_HEIGHT: usize = 3;
@@ -24,25 +24,43 @@ fn main() {
     }
 
     let player_mark = player_mark.chars().next().unwrap();
+    let computer_mark = if player_mark == 'X' { 'O' } else { 'X' };
 
     let mut board = [['-'; 3]; 3];
 
+    clear_terminal();
     println!("Welcome to Tic-Tac-Toe! X moves first. (You're playing as {player_mark}.)");
     print_board(board);
 
-    let player_turn = if player_mark == 'X' { true } else { false };
+    let mut player_turn = if player_mark == 'X' { true } else { false };
     loop {
+        let turn_mark = if player_turn { player_mark } else { computer_mark };
+        
         if player_turn {
-            let mut mark_coords = take_coordinate_input();
+            // Have the user mark a cell and make sure that place has not already been marked
+            let mark_coords: Coords = loop {
+                let input_coords = take_coordinate_input();
+                if board[input_coords.y][input_coords.x] == '-' { break input_coords } else {
+                    println!("That cell is already marked! Please pick a different one.");
+                }
+            };
+
+            // Mark cell
             board[mark_coords.y][mark_coords.x] = player_mark;
             clear_terminal();
             print_board(board);
+            
+            player_turn = false;
+        } else {
+            player_turn = true;
         }
+
+        check_board_win(turn_mark);
     }
 }
 
 fn clear_terminal() {
-    print!("\x1b[3J");
+    clearscreen::clear().unwrap();
 }
 
 fn print_board(board: [[char; BOARD_WIDTH]; BOARD_HEIGHT]) {
@@ -58,7 +76,8 @@ fn take_coordinate_input() -> Coords {
     let mut input: String = String::new();
 
     loop {
-        println!("Enter tile coordinates to mark (x y)");
+        print!("Enter tile coordinates to mark (x y): ");
+        let _ = io::stdout().flush();
         io::stdin()
             .read_line(&mut input)
             .expect("Should have read line");
@@ -79,7 +98,6 @@ fn take_coordinate_input() -> Coords {
         };
 
         if coord_x < BOARD_WIDTH && coord_y < BOARD_HEIGHT {
-            println!("sdbsdjk");
             return Coords { x: coord_x, y: coord_y }
         } else { continue; }
     }
