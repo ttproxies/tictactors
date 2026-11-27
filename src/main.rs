@@ -120,59 +120,16 @@ fn take_coordinate_input() -> Coords {
 
 fn check_board_win(mark: char, board: &[[char; BOARD_WIDTH]; BOARD_HEIGHT]) -> bool {
     // Check verticals
-    for x in 0..BOARD_WIDTH {
-        let mut full_column = true;
-        for y in 0..BOARD_HEIGHT {
-            if board[y][x] != mark {
-                full_column = false;
-                break;
-            }
-        }
-
-        if full_column {
-            return true;
-        }
-    }
+    let full_col = (0..BOARD_WIDTH).any(|x| (0..BOARD_HEIGHT).all(|y| board[y][x] == mark));
 
     // Check horizontals
-    for y in 0..BOARD_HEIGHT {
-        let mut full_row = true;
-        for x in 0..BOARD_WIDTH {
-            if board[y][x] != mark {
-                full_row = false;
-                break;
-            }
-        }
-
-        if full_row {
-            return true;
-        }
-    }
+    let full_row = board
+        .iter()
+        .any(|row| (0..BOARD_WIDTH).all(|x| row[x] == mark));
 
     // Check diagonals
-    let mut full_left_diag = true;
-    for d in 0..BOARD_WIDTH {
-        if board[d][d] != mark {
-            full_left_diag = false;
-            break;
-        }
-    }
+    let full_diag = (0..BOARD_WIDTH).all(|d| board[d][d] == mark)
+        || (0..BOARD_WIDTH).all(|d| board[d][BOARD_WIDTH - 1 - d] == mark);
 
-    if full_left_diag {
-        return true;
-    }
-
-    let mut full_right_diag = true;
-    for d in 0..BOARD_WIDTH {
-        if board[d][BOARD_WIDTH - 1 - d] != mark {
-            full_right_diag = false;
-            break;
-        }
-    }
-
-    if full_right_diag {
-        return true;
-    }
-
-    false
+    full_col || full_row || full_diag
 }
