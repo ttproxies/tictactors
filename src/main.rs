@@ -1,8 +1,9 @@
-use std::io::{self, Write};
+use std::{io::{self, Write}, marker};
 
 const BOARD_WIDTH: usize = 3;
 const BOARD_HEIGHT: usize = 3;
 const ALLOWED_MARKS: &str = "xo";
+const EMPTY_CELL: char = '-';
 
 struct Coords {
     x: usize,
@@ -26,7 +27,7 @@ fn main() {
     let player_mark = player_mark.chars().next().unwrap();
     let computer_mark = if player_mark == 'X' { 'O' } else { 'X' };
 
-    let mut board = [['-'; 3]; 3];
+    let mut board = [[EMPTY_CELL; 3]; 3];
 
     clear_terminal();
     println!("Welcome to Tic-Tac-Toe! X moves first. (You're playing as {player_mark}.)");
@@ -40,30 +41,41 @@ fn main() {
             computer_mark
         };
 
+        let mut mark_coords: Coords;
+
         if player_turn {
             // Have the user mark a cell and make sure that place has not already been marked
-            let mark_coords: Coords = loop {
-                let input_coords = take_coordinate_input();
-                if board[input_coords.y][input_coords.x] == '-' {
-                    break input_coords;
-                } else {
+            mark_coords = loop {
+                let move_coords = take_player_move();
+                if is_move_valid(&board, &move_coords) { break move_coords } else {
                     println!("That cell is already marked! Please pick a different one.");
                 }
             };
 
-            // Mark cell
-            board[mark_coords.y][mark_coords.x] = player_mark;
-            clear_terminal();
-            print_board(board);
-
             player_turn = false;
         } else {
+            mark_coords = loop {
+                let move_coords = generate_computer_move(&board, computer_mark);
+                if is_move_valid(&board, &move_coords) { break move_coords } else {
+                    println!("That cell is already marked! Please pick a different one.");
+                }
+            };
+
             player_turn = true;
         }
 
-        let win = check_board_win(turn_mark, &board);
-        if win {
+        // Mark cell
+        board[mark_coords.y][mark_coords.x] = turn_mark;
+        clear_terminal();
+        print_board(board);
+
+        if check_board_win(turn_mark, &board) {
             println!("{turn_mark} has three in a row! They have won the round.");
+            return;
+        }
+
+        if check_board_filled(&board) {
+            println!("The board is full! It's a draw.");
             return;
         }
     }
@@ -82,7 +94,7 @@ fn print_board(board: [[char; BOARD_WIDTH]; BOARD_HEIGHT]) {
     }
 }
 
-fn take_coordinate_input() -> Coords {
+fn take_player_move() -> Coords {
     let mut input: String = String::new();
 
     loop {
@@ -118,6 +130,14 @@ fn take_coordinate_input() -> Coords {
     }
 }
 
+fn generate_computer_move(board: &[[char; BOARD_WIDTH]; BOARD_HEIGHT], computer_mark: char) -> Coords {
+    Coords { x: rand::random_range(0..BOARD_WIDTH), y: rand::random_range(0..BOARD_HEIGHT)}
+}
+
+fn is_move_valid(board: &[[char; BOARD_WIDTH]; BOARD_HEIGHT], mark_coords: &Coords) -> bool {
+    return board[mark_coords.y][mark_coords.x] == EMPTY_CELL
+}
+
 fn check_board_win(mark: char, board: &[[char; BOARD_WIDTH]; BOARD_HEIGHT]) -> bool {
     // Check verticals
     let full_col = (0..BOARD_WIDTH).any(|x| (0..BOARD_HEIGHT).all(|y| board[y][x] == mark));
@@ -132,4 +152,8 @@ fn check_board_win(mark: char, board: &[[char; BOARD_WIDTH]; BOARD_HEIGHT]) -> b
         || (0..BOARD_WIDTH).all(|d| board[d][BOARD_WIDTH - 1 - d] == mark);
 
     full_col || full_row || full_diag
+}
+
+fn check_board_filled(board: &[[char; BOARD_WIDTH]; BOARD_HEIGHT]) -> bool {
+    (0..BOARD_HEIGHT).all(|y| (0..BOARD_WIDTH).all(|x| board[y][x] != EMPTY_CELL))
 }
