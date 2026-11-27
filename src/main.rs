@@ -1,4 +1,4 @@
-use std::{io::{self, Write}, marker};
+use std::io::{self, Write};
 
 const BOARD_WIDTH: usize = 3;
 const BOARD_HEIGHT: usize = 3;
