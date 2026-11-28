@@ -106,6 +106,7 @@ fn take_player_move() -> Coords {
 
         let input_parts: Vec<&str> = input.split(' ').collect();
         if input_parts.len() != 2 {
+            input = String::new();
             continue;
         }
 
@@ -125,6 +126,7 @@ fn take_player_move() -> Coords {
                 y: coord_y,
             };
         } else {
+            println!("Coordinates must not be out of bounds!");
             continue;
         }
     }
