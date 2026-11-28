@@ -55,7 +55,7 @@ fn main() {
             player_turn = false;
         } else {
             mark_coords = loop {
-                let move_coords = generate_computer_move(&board, computer_mark);
+                let move_coords = generate_computer_move();
                 if is_move_valid(&board, &move_coords) { break move_coords } else {
                     println!("That cell is already marked! Please pick a different one.");
                 }
@@ -132,7 +132,7 @@ fn take_player_move() -> Coords {
     }
 }
 
-fn generate_computer_move(board: &[[char; BOARD_WIDTH]; BOARD_HEIGHT], computer_mark: char) -> Coords {
+fn generate_computer_move() -> Coords {
     Coords { x: rand::random_range(0..BOARD_WIDTH), y: rand::random_range(0..BOARD_HEIGHT)}
 }
 
