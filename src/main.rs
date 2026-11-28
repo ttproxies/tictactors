@@ -121,6 +121,7 @@ fn take_player_move() -> Coords {
         };
 
         if coord_x < BOARD_WIDTH && coord_y < BOARD_HEIGHT {
+            println!("éarge numerber");
             return Coords {
                 x: coord_x,
                 y: coord_y,
