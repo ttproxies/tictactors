@@ -106,6 +106,7 @@ fn take_player_move() -> Coords {
 
         let input_parts: Vec<&str> = input.split(' ').collect();
         if input_parts.len() != 2 {
+            input = String::new();
             continue;
         }
 
@@ -120,11 +121,13 @@ fn take_player_move() -> Coords {
         };
 
         if coord_x < BOARD_WIDTH && coord_y < BOARD_HEIGHT {
+            println!("éarge numerber");
             return Coords {
                 x: coord_x,
                 y: coord_y,
             };
         } else {
+            println!("Coordinates must not be out of bounds!");
             continue;
         }
     }
